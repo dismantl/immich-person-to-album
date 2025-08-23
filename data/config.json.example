@@ -8,7 +8,9 @@
         {
           "description": "Photos of Joe",
           "personId": "Joe's person ID",
-          "albumId": "Shared album ID"
+          "albumId": "Shared album ID",
+          "queueDays": 14
+          "queueAlbumId": "Queue album ID"
         }
       ]
     }

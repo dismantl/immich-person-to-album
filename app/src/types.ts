@@ -13,5 +13,7 @@ export interface Link {
   description?: string;
   personId: string;
   albumId: string;
+  queueDays?: number;
+  queueAlbumId?: string;
   apiKeyShort: string;
 }
