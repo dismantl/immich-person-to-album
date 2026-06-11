@@ -11,28 +11,30 @@ albums for all your users.
 
 ## Setup
 
-### Docker-compose configuration
-
 Take a copy of the [docker-compose.yml](https://github.com/alangrainger/immich-person-to-album/blob/main/docker-compose.yml) file.
-
-There are two methods for specifying the config options:
-
-#### `config.json` file
-
-1. In the folder which contains your `docker-compose.yml` file, create a `/data/` folder.
-2. Inside the `data` folder, put a copy of [config.json](https://github.com/alangrainger/immich-person-to-album/blob/main/data/config.json.example).
-3. Edit the `config.json` file as required.
-
-#### Inline configuration
-
-Alternatively, you can add the configuration inline in your `docker-compose.yml` file like this:
 
 ```yaml
 services:
   immich-person-to-album:
     image: alangrainger/immich-person-to-album:latest
-    container_name: immich-person-to-album
     restart: always
+    volumes:
+      - ./data:/data
+```
+
+There are two methods for specifying the config options:
+
+### Configure via `config.json` file
+
+1. In the folder which contains your `docker-compose.yml` file, create a `/data/` folder.
+2. Inside the `data` folder, put a copy of [config.json](https://github.com/alangrainger/immich-person-to-album/blob/main/data/config.json.example).
+3. Edit the `config.json` file as required.
+
+### ...or via Inline configuration
+
+Alternatively, you can add the configuration inline in your `docker-compose.yml` file like this:
+
+```yaml
     volumes:
       - ./data:/data
     environment:
@@ -42,12 +44,12 @@ services:
           "schedule": "*/30 * * * *",
           "users": [
             {
-              "apiKey": "",
+              "apiKey": "XXXXXXXXXX",       # Immich user's API key (read-only access)
               "personLinks": [
                 {
                   "description": "Photos of Joe",
-                  "personId": "Joe's person ID",
-                  "albumId": "Shared album ID"
+                  "personId": "YYYYYYYYYY", # Joe's person ID
+                  "albumId": "ZZZZZZZZZZ"   # Shared album ID
                 }
               ]
             }
@@ -81,6 +83,18 @@ Album IDs:
 - Example URL: http://your-server/albums/ff85e8c5-32e6-49e0-a0ad-e4dd7ef66bce
 - Album ID: ff85e8c5-32e6-49e0-a0ad-e4dd7ef66bce
 
+## Troubleshooting
+
+Make sure you can access your Immich API from inside the `immich-person-to-album` container. Run this command from outside the container, making sure to replace the address with your Immich server address:
+
+```bash
+docker exec immich-person-to-album sh -c "wget -qO- http://192.168.0.20:2283/api/server/ping"
+```
+
+It will return `{"res":"pong"}` if Immich is accessible to the `immich-person-to-album` container.
+
 ## Acknowledgements
 
 Thanks to https://github.com/ajb3932/immich-partner-sharing for the idea and for some of the readme text.
+
+The only reason for making this project is that at time of release, the above project [hadn't been updated](https://github.com/ajb3932/immich-partner-sharing/issues/4) to support Immich 2.x.
