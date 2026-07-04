@@ -1,4 +1,4 @@
-FROM node:lts-alpine AS builder
+FROM node:24-alpine AS builder
 
 USER node
 WORKDIR /app
@@ -7,7 +7,7 @@ COPY --chown=node:node app/ ./
 RUN npm ci \
     && npx tsc
 
-FROM node:lts-alpine AS runner
+FROM node:24-alpine AS runner
 
 USER node
 WORKDIR /app
