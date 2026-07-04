@@ -1,5 +1,5 @@
 import { Link, Config } from './types'
-import { addAssetsToAlbum, removeAssetFromAlbum, searchAssets } from '@immich/sdk'
+import { addAssetsToAlbum, AssetVisibility, removeAssetFromAlbum, searchAssets } from '@immich/sdk'
 import store from './store'
 import path from 'path'
 
@@ -46,7 +46,11 @@ export class PersonToAlbum {
           // This may also be the case for `created`, but it doesn't specify that in the docs.
           updatedAfter: store.get(this.getUpdateKeyName(link)),
           page: parseInt(nextPage, 10), // why is `nextPage` a string and `page` a number? ¯\_(ツ)_/¯
-          personIds: [link.personId]
+          personIds: [link.personId],
+          // Only auto-add timeline photos: a person album is typically shared, so
+          // archived/hidden shots shouldn't leak into it. Pinning this is also required
+          // since Immich v3 changed the omitted-`visibility` default to match all.
+          visibility: AssetVisibility.Timeline
         }
       })
       // Track the most recent photo timestamp so we can update the store
@@ -81,7 +85,8 @@ export class PersonToAlbum {
           metadataSearchDto: {
             createdBefore: queueCutoff.toISOString(),
             page: parseInt(nextPage, 10),
-            albumIds: [link.queueAlbumId]
+            albumIds: [link.queueAlbumId],
+            visibility: AssetVisibility.Timeline // timeline-only, consistent with the person search above
           }
         })
 
